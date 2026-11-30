@@ -1,24 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { api, textoError, type CatalogosFiscales, type ItemCatalogo } from "../api";
-import { Campo, Errores, Exito, useCarga } from "../components/ui";
+import { api, textoError } from "../api";
+import { Campo, Errores, Exito } from "../components/ui";
 import { Publico } from "../components/Layout";
 import { Mapa, type Punto } from "../components/Mapa";
 import { Turnstile } from "../components/Turnstile";
 import { ReenviarVerificacion } from "./Acceso";
-
-const FISCALES_VACIOS = { rfc: "", razon_social: "", regimen_fiscal: "", codigo_postal_fiscal: "", uso_cfdi: "G03", correo_facturacion: "" };
-
-function SelectCatalogo({ lista, valor, onChange, requerido }: { lista: ItemCatalogo[]; valor: string; onChange: (v: string) => void; requerido: boolean }) {
-  return (
-    <select value={valor} onChange={(e) => onChange(e.target.value)} required={requerido}>
-      <option value="">Elige…</option>
-      {lista.map((i) => (
-        <option key={i.codigo} value={i.codigo}>{i.codigo} — {i.nombre}</option>
-      ))}
-    </select>
-  );
-}
 
 /** Registro abierto: cualquiera crea su cuenta, pero la cuenta nace SIN condominios. Un administrador de la empresa
  *  revisa lo que se declara aqui y la une a un condominio (o crea uno). Por eso NO se ofrece una lista de condominios:
@@ -36,24 +23,20 @@ export function Registro() {
   const [colonia, setColonia] = useState("");
   const [codigoPostal, setCodigoPostal] = useState("");
   const [pin, setPin] = useState<Punto | null>(null);
-  const [conFiscales, setConFiscales] = useState(false);
-  const [fiscales, setFiscales] = useState(FISCALES_VACIOS);
   const [token, setToken] = useState<string | null>(null);
   const [reiniciar, setReiniciar] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
-  const catalogos = useCarga(() => api.get<CatalogosFiscales>("/registro/catalogos-fiscales"), []);
-
-  const setF = (k: keyof typeof FISCALES_VACIOS) => (e: { target: { value: string } }) => setFiscales({ ...fiscales, [k]: e.target.value });
 
   if (enviado) {
     return (
       <Publico titulo="Revisa tu correo">
         <Exito mensaje="Recibimos tu solicitud." />
         <p>
-          Si el correo <strong>{correo}</strong> es nuevo, te enviamos un enlace para confirmarlo. Después de confirmarlo y de
-          entrar, la empresa revisará tu solicitud y te dará acceso a tu condominio.
+          Si el correo <strong>{correo}</strong> es nuevo, te enviamos un enlace para confirmarlo. Después de confirmarlo,
+          entra, activa la verificación en dos pasos y sube tu <strong>constancia de situación fiscal</strong> (emitida en los
+          últimos 3 meses). Con eso la empresa revisará tu solicitud y te dará acceso a tu condominio.
         </p>
         <p className="suave">Si no lo ves en unos minutos, revisa spam. Si ya tenías cuenta, entra con ella o restablece tu contraseña.</p>
         <ReenviarVerificacion correo={correo} password={password} />
@@ -81,7 +64,6 @@ export function Registro() {
         codigo_postal: yaFueCliente === false && codigoPostal.trim() ? codigoPostal : undefined,
         latitud: yaFueCliente === false ? pin?.lat : undefined,
         longitud: yaFueCliente === false ? pin?.lng : undefined,
-        ...(conFiscales ? fiscales : {}),
         turnstile_token: token,
       });
       setEnviado(true);
@@ -139,28 +121,10 @@ export function Registro() {
         )}
 
         {yaFueCliente !== null && (
-          <>
-            <h2>Datos fiscales</h2>
-            <p className="suave">Opcionales ahora; los necesitarás para pedir tu primer servicio. Si ya los tienes a la mano, captúralos y le ahorras un paso a la empresa.</p>
-            <label style={{ display: "block", marginBottom: 12 }}>
-              <input type="checkbox" checked={conFiscales} onChange={(e) => setConFiscales(e.target.checked)} /> Capturar mis datos fiscales ahora
-            </label>
-            {conFiscales && (
-              <>
-                {catalogos.error && <Errores mensaje={`No se pudieron cargar las listas del SAT. ${catalogos.error}`} />}
-                <Campo etiqueta="RFC"><input value={fiscales.rfc} onChange={setF("rfc")} required maxLength={13} style={{ textTransform: "uppercase" }} /></Campo>
-                <Campo etiqueta="Razón social"><input value={fiscales.razon_social} onChange={setF("razon_social")} required maxLength={254} /></Campo>
-                <Campo etiqueta="Régimen fiscal">
-                  <SelectCatalogo requerido lista={catalogos.datos?.regimenes_fiscales ?? []} valor={fiscales.regimen_fiscal} onChange={(v) => setFiscales({ ...fiscales, regimen_fiscal: v })} />
-                </Campo>
-                <Campo etiqueta="Código postal fiscal"><input value={fiscales.codigo_postal_fiscal} onChange={setF("codigo_postal_fiscal")} required inputMode="numeric" maxLength={5} pattern="\d{5}" /></Campo>
-                <Campo etiqueta="Uso de CFDI">
-                  <SelectCatalogo requerido lista={catalogos.datos?.usos_cfdi ?? []} valor={fiscales.uso_cfdi} onChange={(v) => setFiscales({ ...fiscales, uso_cfdi: v })} />
-                </Campo>
-                <Campo etiqueta="Correo de facturación"><input type="email" value={fiscales.correo_facturacion} onChange={setF("correo_facturacion")} required maxLength={254} /></Campo>
-              </>
-            )}
-          </>
+          <p className="suave">
+            Al entrar te pediremos tu <strong>constancia de situación fiscal</strong> actualizada (emitida en los últimos 3
+            meses): ve descargándola en sat.gob.mx. No necesitas escribir datos fiscales ahora.
+          </p>
         )}
 
         <Turnstile onToken={setToken} reiniciar={reiniciar} />

@@ -38,14 +38,15 @@ export function onSesionInvalida(fn: () => void) {
   alSesionInvalida = fn;
 }
 
-async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
+async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown, archivo?: FormData): Promise<T> {
   let resp: Response;
   try {
     resp = await fetch(`/portal${ruta}`, {
       method: metodo,
       credentials: "same-origin",
-      headers: cuerpo === undefined ? undefined : { "Content-Type": "application/json" },
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      // Con un archivo NO se pone Content-Type: el navegador lo arma (multipart con su boundary).
+      headers: archivo || cuerpo === undefined ? undefined : { "Content-Type": "application/json" },
+      body: archivo ?? (cuerpo === undefined ? undefined : JSON.stringify(cuerpo)),
     });
   } catch {
     throw new ApiError(0, "No hay conexión con el servidor.");
@@ -72,6 +73,27 @@ export const api = {
   patch: <T>(r: string, b: unknown) => pedir<T>("PATCH", r, b),
   put: <T>(r: string, b: unknown) => pedir<T>("PUT", r, b),
   delete: <T>(r: string) => pedir<T>("DELETE", r),
+  /** Sube UN archivo (multipart) en el campo `campo`. */
+  subir: <T>(r: string, campo: string, archivo: File) => {
+    const datos = new FormData();
+    datos.append(campo, archivo);
+    return pedir<T>("POST", r, undefined, datos);
+  },
+};
+
+/** La constancia de situacion fiscal que subio la cuenta (espejo de ConstanciaPortalOut). `identificado` es el
+ *  nombre del condominio que se identifico con su RFC y solo viene mientras falta contestar si es el suyo. */
+export type EstadoConstancia = {
+  subida: boolean;
+  valida: boolean;
+  en_revision: boolean;
+  rfc: string | null;
+  razon_social: string | null;
+  codigo_postal_fiscal: string | null;
+  fecha_emision: string | null;
+  regimenes: string[];
+  identidad: "no_aplica" | "pendiente" | "confirmada" | "negada";
+  identificado: string | null;
 };
 
 export const textoError = (e: unknown) => (e instanceof ApiError ? e.message : "Ocurrió un error inesperado.");

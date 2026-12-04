@@ -9,8 +9,8 @@ const MAX_BYTES = 5 * 1024 * 1024;
 /** dd/mm/aaaa a partir de una fecha ISO (aaaa-mm-dd). */
 const fecha = (iso: string | null) => (iso ? iso.split("-").reverse().join("/") : "");
 
-/** Paso 2 de una cuenta que se registro sola (despues del 2FA): subir la Constancia de Situacion Fiscal del SAT,
- *  emitida en los ultimos 3 meses. De ella salen los datos fiscales: ya no se capturan a mano. Si la cuenta dijo ser
+/** Constancia de Situacion Fiscal del SAT (emitida en los ultimos 3 meses) de una cuenta que se registro sola. OPCIONAL
+ *  (decisiones/0172): ya no bloquea el acceso. Si la cuenta dijo ser
  *  cliente de antes y su RFC esta en la carga de clientes, aqui se le pregunta si es ese condominio; el nombre solo
  *  se ve en esta pantalla y mientras falte contestar. */
 export function Constancia() {
@@ -57,7 +57,7 @@ export function Constancia() {
 
   return (
     <>
-      <h1>Paso 2: sube tu constancia de situación fiscal</h1>
+      <h1>Tu constancia de situación fiscal</h1>
       <Cargando error={error} cargando={cargando} />
       <Errores mensaje={errorAccion} />
       {datos && (
@@ -66,8 +66,9 @@ export function Constancia() {
             <section className="tarjeta">
               <h2>{datos.en_revision ? "Sube otro archivo" : "Tu constancia"}</h2>
               <p>
-                Necesitamos tu <strong>Constancia de Situación Fiscal</strong> del SAT, <strong>actualizada: emitida en los últimos
-                3 meses</strong>. De ella tomamos tus datos fiscales, así que no tendrás que escribirlos.
+                Es <strong>opcional</strong>. Si la subes, la <strong>Constancia de Situación Fiscal</strong> del SAT (<strong>emitida en
+                los últimos 3 meses</strong>) nos ayuda a ubicar tu condominio y a revisar tu solicitud más rápido. Si prefieres no
+                subirla ahora, puedes hacerlo después: te la pediremos cuando pidas tu primera factura.
               </p>
               <p className="suave">
                 Puedes descargarla en <strong>sat.gob.mx</strong> (Trámites, Constancia de situación fiscal) como PDF. Debe ser la
@@ -90,6 +91,7 @@ export function Constancia() {
                   />
                 </label>
                 <div className="acciones">
+                  <button type="button" className="secundario" onClick={() => navegar("/")}>Ahora no</button>
                   <button disabled={trabajando || !archivo}>{trabajando ? "Subiendo…" : "Subir constancia"}</button>
                 </div>
               </form>
@@ -131,6 +133,7 @@ export function Constancia() {
                 este?
               </div>
               <div className="acciones">
+                <button className="secundario" disabled={trabajando} onClick={() => navegar("/")}>Responder después</button>
                 <button className="secundario" disabled={trabajando} onClick={() => void contestar(false)}>No, no es mi condominio</button>
                 <button disabled={trabajando} onClick={() => void contestar(true)}>Sí, es mi condominio</button>
               </div>

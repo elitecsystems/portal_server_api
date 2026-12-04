@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, textoError } from "../api";
 import { Campo, Errores, Exito } from "../components/ui";
@@ -28,6 +28,11 @@ export function Registro() {
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
+  // El error sale junto al botón de enviar (donde está la mirada al fallar), no arriba del formulario.
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [error]);
 
   if (enviado) {
     return (
@@ -35,8 +40,8 @@ export function Registro() {
         <Exito mensaje="Recibimos tu solicitud." />
         <p>
           Si el correo <strong>{correo}</strong> es nuevo, te enviamos un enlace para confirmarlo. Después de confirmarlo,
-          entra, activa la verificación en dos pasos y sube tu <strong>constancia de situación fiscal</strong> (emitida en los
-          últimos 3 meses). Con eso la empresa revisará tu solicitud y te dará acceso a tu condominio.
+          entra y activa la verificación en dos pasos. Una persona de Elitec revisará tu solicitud y te dará acceso a tu
+          condominio; si quieres agilizarlo, puedes subir tu constancia de situación fiscal (opcional).
         </p>
         <p className="suave">Si no lo ves en unos minutos, revisa spam. Si ya tenías cuenta, entra con ella o restablece tu contraseña.</p>
         <ReenviarVerificacion correo={correo} password={password} />
@@ -80,12 +85,11 @@ export function Registro() {
       <p className="suave">
         Tu solicitud la revisa una persona de Elitec antes de darte acceso. ¿Ya tienes cuenta? <Link to="/login">Entra</Link>.
       </p>
-      <Errores mensaje={error} />
       <form onSubmit={enviar}>
         <h2>Tus datos</h2>
         <Campo etiqueta="Nombre"><input value={nombre} onChange={(e) => setNombre(e.target.value)} required maxLength={200} autoFocus /></Campo>
         <Campo etiqueta="Correo"><input type="email" autoComplete="username" value={correo} onChange={(e) => setCorreo(e.target.value)} required maxLength={254} /></Campo>
-        <Campo etiqueta="Teléfono" ayuda="Para confirmar contigo tu solicitud.">
+        <Campo etiqueta="Teléfono" ayuda="Un número donde podamos localizarte para confirmar tu solicitud.">
           <input type="tel" inputMode="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} required minLength={8} maxLength={40} />
         </Campo>
         <Campo etiqueta="Contraseña" ayuda="Mínimo 10 caracteres.">
@@ -96,10 +100,13 @@ export function Registro() {
         </Campo>
 
         <h2>Tu condominio</h2>
-        <Campo etiqueta="¿Tu condominio ya ha sido cliente de Elitec?">
-          <label style={{ display: "block" }}><input type="radio" name="cliente" checked={yaFueCliente === true} onChange={() => setYaFueCliente(true)} /> Sí, ya nos han dado servicio</label>
-          <label style={{ display: "block" }}><input type="radio" name="cliente" checked={yaFueCliente === false} onChange={() => setYaFueCliente(false)} /> No, es la primera vez</label>
-        </Campo>
+        <div className="campo" role="radiogroup" aria-label="¿Tu condominio ya ha sido cliente de Elitec?">
+          <span>¿Tu condominio ya ha sido cliente de Elitec?</span>
+          <div className="opciones">
+            <label className="opcion"><input type="radio" name="cliente" checked={yaFueCliente === true} onChange={() => setYaFueCliente(true)} /><span>Sí, ya nos han dado servicio</span></label>
+            <label className="opcion"><input type="radio" name="cliente" checked={yaFueCliente === false} onChange={() => setYaFueCliente(false)} /><span>No, es la primera vez</span></label>
+          </div>
+        </div>
         {yaFueCliente !== null && (
           <Campo etiqueta="Nombre del condominio" ayuda="Escríbelo tal como lo conocen. Si no estás seguro, pon tu mejor aproximación.">
             <input value={nombreCondominio} onChange={(e) => setNombreCondominio(e.target.value)} required maxLength={200} />
@@ -120,14 +127,8 @@ export function Registro() {
           </>
         )}
 
-        {yaFueCliente !== null && (
-          <p className="suave">
-            Al entrar te pediremos tu <strong>constancia de situación fiscal</strong> actualizada (emitida en los últimos 3
-            meses): ve descargándola en sat.gob.mx. No necesitas escribir datos fiscales ahora.
-          </p>
-        )}
-
         <Turnstile onToken={setToken} reiniciar={reiniciar} />
+        <div ref={errorRef}><Errores mensaje={error} /></div>
         <button disabled={enviando} style={{ width: "100%" }}>{enviando ? "Enviando…" : "Enviar solicitud"}</button>
       </form>
     </Publico>

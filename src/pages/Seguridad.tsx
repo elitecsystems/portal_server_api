@@ -112,10 +112,19 @@ function Configurar2fa({ alTerminar }: { alTerminar: (codigos: string[]) => void
         </form>
       ) : (
         <form onSubmit={confirmar}>
-          <p>1. Escanea este código con tu aplicación:</p>
-          {qr && <img className="qr" src={qr} width={220} height={220} alt="Código QR para tu aplicación de verificación" />}
-          <p className="suave">¿No puedes escanear? Escribe esta clave a mano: <code>{inicio.secreto}</code></p>
-          <p>2. Escribe el código de 6 dígitos que muestra la aplicación:</p>
+          <p>1. Agrega esta cuenta a tu aplicación de verificación:</p>
+          {/* En el celular no se puede escanear la propia pantalla: ahí se abre la aplicación directo o se copia la clave. */}
+          <a className="boton solo-celular" href={inicio.uri}>Abrir en mi aplicación de verificación</a>
+          {qr && <img className="qr solo-escritorio" src={qr} width={220} height={220} alt="Código QR para tu aplicación de verificación" />}
+          <p className="suave solo-escritorio">Escanéalo con la aplicación en tu teléfono.</p>
+          <p className="suave">
+            ¿No se abre o no puedes escanear? Copia esta clave y pégala en la aplicación (“Introducir clave de configuración”):
+          </p>
+          <div className="clave">
+            <code>{inicio.secreto}</code>
+            <button type="button" className="secundario" onClick={() => void navigator.clipboard?.writeText(inicio.secreto)}>Copiar clave</button>
+          </div>
+          <p>2. Vuelve aquí y escribe el código de 6 dígitos que muestra la aplicación:</p>
           <CampoOtp etiqueta="Código OTP de 6 dígitos" valor={codigo} onChange={setCodigo} />
           <button disabled={enviando}>Activar</button>
         </form>

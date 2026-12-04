@@ -1,3 +1,4 @@
+import { useAuth } from "../auth";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, textoError, type AltaPortal, type CatalogosFiscales, type Condominio, type CorreosCondominio, type DatosFiscales, type ItemCatalogo } from "../api";
@@ -8,6 +9,7 @@ import { AYUDA_TELEFONO } from "./Completar";
 
 export function Inicio() {
   const nav = useNavigate();
+  const { constanciaPendiente } = useAuth();
   const { datos, error, cargando } = useCarga(() => api.get<Condominio[]>("/condominios"), []);
 
   // Alta estricta (decisiones/0105): al entrar, el primer condominio incompleto
@@ -28,6 +30,11 @@ export function Inicio() {
 
   return (
     <>
+      {constanciaPendiente && (
+        <div className="aviso ambar">
+          Opcional: sube tu constancia de situación fiscal para agilizar la revisión de tu solicitud. <Link to="/constancia">Subirla ahora</Link>.
+        </div>
+      )}
       <div className="fila">
         <h1>Mis condominios</h1>
         {(datos?.length ?? 0) > 0 && <Link className="boton" to="/solicitudes/nueva">Pedir un servicio</Link>}

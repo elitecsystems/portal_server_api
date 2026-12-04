@@ -13,7 +13,7 @@ import { WhatsApp } from "./pages/WhatsApp";
 import { DetalleSolicitud, ListaSolicitudes, NuevaSolicitud } from "./pages/Solicitudes";
 
 function Protegida() {
-  const { cuenta, cargando, dosFA, constanciaPendiente } = useAuth();
+  const { cuenta, cargando, dosFA } = useAuth();
   const { pathname } = useLocation();
   if (cargando) return <p className="vacio">Cargando…</p>;
   if (!cuenta) return <Navigate to="/login" replace />;
@@ -22,15 +22,10 @@ function Protegida() {
   // que la activa no ve nada mas (ni siquiera la informacion del condominio).
   // Asi ninguna captura se pierde a medias por tener que ir a activarla.
   if (!dosFA && pathname !== "/seguridad") {
-    return <Navigate to="/seguridad" replace state={{ aviso: "Primero activa la verificación en dos pasos. Después te pediremos tu constancia de situación fiscal." }} />;
+    return <Navigate to="/seguridad" replace state={{ aviso: "Primero activa la verificación en dos pasos." }} />;
   }
-  // Lo segundo: la constancia de situacion fiscal (solo las cuentas que se registraron solas). Hasta que la sube y,
-  // si aplica, confirma que es el condominio que identificamos, no ve nada mas.
-  // En /seguridad no se interviene: ahi se ven los codigos de recuperacion (una sola vez) y no deben desmontarse.
-  if (dosFA && pathname !== "/seguridad") {
-    if (constanciaPendiente === null) return <p className="vacio">Cargando…</p>;
-    if (constanciaPendiente && pathname !== "/constancia") return <Navigate to="/constancia" replace />;
-  }
+  // La constancia de situacion fiscal ya NO bloquea el acceso (decisiones/0172): es opcional al registrarse y se
+  // ofrece con un aviso en Inicio y cuando se pide la primera factura.
   return <Outlet />;
 }
 

@@ -4,6 +4,7 @@ import {
   api, ApiError, textoError,
   type CatalogosFiscales, type Condominio, type DatosFiscales, type FacturaServicio, type Pedido, type PedidoDetalle, type ServicioPedido,
 } from "../api";
+import { useAuth } from "../auth";
 import { dinero, ESTADO_PAGO, ESTADO_PEDIDO, fecha, fechaHora } from "../format";
 import { Campo, Cargando, Errores, Insignia, Vacio, useCarga } from "../components/ui";
 
@@ -100,6 +101,7 @@ export function DetallePedido() {
  *  de facturacion). No se le dice al cliente si "corresponde" facturar: eso lo decide la
  *  empresa (decisiones/0070); lo unico que se exige son los datos fiscales del condominio. */
 function FacturaCard({ p, alCambiar }: { p: PedidoDetalle; alCambiar: () => void }) {
+  const { constanciaPendiente } = useAuth();
   const condominio = useCarga(() => api.get<Condominio>(`/condominios/${p.condominio_id}`), [p.condominio_id]);
   const tieneFiscales = condominio.datos?.tiene_datos_fiscales;
   const catalogos = useCarga(() => api.get<CatalogosFiscales>("/catalogos-fiscales"), []);
@@ -143,7 +145,7 @@ function FacturaCard({ p, alCambiar }: { p: PedidoDetalle; alCambiar: () => void
       <h2>Factura</h2>
       <p className="suave" style={{ marginTop: 0 }}>Pide aquí la factura de cada servicio. Usaremos los datos fiscales de tu condominio.</p>
       <Cargando error={condominio.error} cargando={condominio.cargando} />
-      {sinFiscales && <div className="aviso ambar">Tu condominio todavía no tiene datos fiscales. {enlaceFiscales} para poder pedir la factura.</div>}
+      {sinFiscales && <div className="aviso ambar">Tu condominio todavía no tiene datos fiscales. {enlaceFiscales} para poder pedir la factura.{constanciaPendiente && <> Si tienes tu constancia de situación fiscal, <Link to="/constancia">súbela aquí</Link>.</>}</div>}
       <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
         {p.servicios.map((s) => (
           <li key={s.numero_orden} style={{ padding: "8px 0", borderTop: "1px solid var(--borde)" }}>

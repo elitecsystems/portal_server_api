@@ -68,6 +68,7 @@ h1 { font-size: 1.4rem; font-weight: 600; margin: 0 0 1rem; }
 h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 .75rem; }
 .suave { color: var(--suave); }
 small.suave { font-size: .8rem; }
+.campo > small { display: block; margin-top: 4px; }
 
 /* estructura: barra superior limpia, con el logo y el menú en píldoras */
 .barra { background: var(--tarjeta); border-bottom: 1px solid var(--borde); }
@@ -177,8 +178,32 @@ table.tabla tbody tr:hover { background: var(--marca-suave); }
 @media (max-width: 520px) {
   dl.datos { grid-template-columns: 1fr; }
   dl.datos dt { margin-top: 6px; }
-  .centro > .tarjeta { padding: 24px 20px; }
+  .pantalla-publica { padding: 4vh 12px 32px; }
+  .centro > .tarjeta { padding: 24px 16px; }
+  /* 16 px evita que iOS haga zoom al enfocar; 44 px es el mínimo cómodo para el dedo */
+  input, select, textarea { font-size: 16px; min-height: 44px; }
+  button, .boton { min-height: 44px; padding: 10px 18px; }
+  .mapa { height: 260px; }
 }
+
+/* radios de una opción por fila: el círculo va pegado a su texto y toda la fila se toca */
+.opciones { display: grid; gap: 8px; }
+.opcion {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; cursor: pointer;
+  border: 1px solid var(--borde); border-radius: var(--radio-chico); color: var(--texto);
+}
+.opcion:has(input:checked) { border-color: var(--marca); background: var(--marca-suave); }
+.opcion input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--marca); }
+.campo > span.opcion-texto, .opcion > span { margin: 0; font-size: 15px; color: inherit; }
+
+/* activar el 2FA: en celular se abre la aplicación (no se puede escanear la propia pantalla) */
+.solo-celular { display: none; width: 100%; margin: 4px 0 12px; }
+@media (max-width: 720px) {
+  .solo-celular { display: block; }
+  .solo-escritorio { display: none; }
+}
+.clave { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.clave code { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; background: var(--fondo); border: 1px solid var(--borde); border-radius: 6px; padding: 8px 10px; }
 
 /* ayuda al pasar el cursor */
 .info { position: relative; display: inline-flex; margin-left: 6px; vertical-align: middle; outline: none; }
